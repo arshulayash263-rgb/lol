@@ -1,0 +1,354 @@
+E16.1: Fill a table and print it as a grid
+
+c
+#include <stdio.h>
+#define ROWS 3
+#define COLS 4
+
+void fill_table(int t[][COLS], int rows);
+void print_table(const int t[][COLS], int rows);
+
+int main(void)
+{
+    int t[ROWS][COLS];
+
+    fill_table(t, ROWS);
+    print_table(t, ROWS);
+    printf("t[1][2] = %d: row 1, test 2\n", t[1][2]);
+    return 0;
+}
+
+void fill_table(int t[][COLS], int rows)
+{
+    int r, c;
+    for (r = 0; r < rows; r++)
+        for (c = 0; c < COLS; c++) {
+            printf("value [%d][%d]: ", r, c);
+            scanf("%d", &t[r][c]);
+        }
+}
+
+void print_table(const int t[][COLS], int rows)
+{
+    int r, c;
+    for (r = 0; r < rows; r++) {
+        for (c = 0; c < COLS; c++) printf("%4d", t[r][c]);
+        printf("\n");
+    }
+}
+
+E16.2: Your N in bits
+
+c
+#include <stdio.h>
+
+void print_bits(unsigned char b);
+int count_ones(unsigned char b);
+
+int main(void)
+{
+    int n;
+    unsigned char b;
+
+    printf("enter your N: ");
+    scanf("%d", &n);
+    b = (unsigned char) (n % 100);      /* last two digits */
+
+    printf("bits "); print_bits(b);
+    printf(" ones %d\n", count_ones(b));
+    return 0;
+}
+
+void print_bits(unsigned char b)
+{
+    int i;
+    for (i = 7; i >= 0; i--) {
+        printf("%d", (b >> i) & 1u);
+        if (i == 4) printf(" ");
+    }
+}
+
+int count_ones(unsigned char b)
+{
+    int i, n = 0;
+    for (i = 0; i < 8; i++) if ((b >> i) & 1u) n++;
+    return n;
+}
+
+M16.1: Totals both ways
+
+c
+#include <stdio.h>
+#define ROWS 3
+#define COLS 4
+
+void fill_table(int t[][COLS], int rows);
+int row_total(const int t[][COLS], int r);
+double col_average(const int t[][COLS], int rows, int c);
+void print_row_stats(const int t[][COLS], int rows);
+void print_col_stats(const int t[][COLS], int rows);
+void find_max(const int t[][COLS], int rows, int *mr, int *mc);
+
+int main(void)
+{
+    int t[ROWS][COLS], mr, mc;
+
+    fill_table(t, ROWS);
+    print_row_stats(t, ROWS);
+    print_col_stats(t, ROWS);
+    find_max(t, ROWS, &mr, &mc);
+    printf("largest %d at row %d col %d\n", t[mr][mc], mr, mc);
+    return 0;
+}
+
+void fill_table(int t[][COLS], int rows)
+{
+    int r, c;
+    for (r = 0; r < rows; r++)
+        for (c = 0; c < COLS; c++) {
+            printf("value [%d][%d]: ", r, c);
+            scanf("%d", &t[r][c]);
+        }
+}
+
+int row_total(const int t[][COLS], int r)
+{
+    int c, s = 0;
+    for (c = 0; c < COLS; c++) s = s + t[r][c];
+    return s;
+}
+
+double col_average(const int t[][COLS], int rows, int c)
+{
+    int r, s = 0;
+    for (r = 0; r < rows; r++) s = s + t[r][c];
+    return (double) s / rows;
+}
+
+void print_row_stats(const int t[][COLS], int rows)
+{
+    int r, tot;
+    for (r = 0; r < rows; r++) {
+        tot = row_total(t, r);
+        printf("row %d total %4d average %6.2f\n", r, tot, (double) tot / COLS);
+    }
+}
+
+void print_col_stats(const int t[][COLS], int rows)
+{
+    int c;
+    for (c = 0; c < COLS; c++)
+        printf("col %d average %6.2f\n", c, col_average(t, rows, c));
+}
+
+void find_max(const int t[][COLS], int rows, int *mr, int *mc)
+{
+    int r, c;
+    *mr = 0; *mc = 0;
+    for (r = 0; r < rows; r++)
+        for (c = 0; c < COLS; c++)
+            if (t[r][c] > t[*mr][*mc]) { *mr = r; *mc = c; }
+}
+
+With the Worked Example 16.1 table, output:
+
+row 0 total  311 average  77.75
+row 1 total  297 average  74.25
+row 2 total  276 average  69.00
+col 0 average  74.33
+col 1 average  70.33
+col 2 average  71.67
+col 3 average  78.33
+largest 91 at row 1 col 3
+
+M16.2: The column count
+
+c
+#include <stdio.h>
+
+int table_total(const int t[][4], int rows)
+{
+    int r, c, s = 0;
+    for (r = 0; r < rows; r++)
+        for (c = 0; c < 4; c++) s = s + t[r][c];
+    return s;
+}
+
+int main(void)
+{
+    int t[3][4] = {{85, 72, 90, 64},
+                   {78, 73, 55, 91},
+                   {60, 66, 70, 80}};
+    printf("total %d\n", table_total(t, 3));
+    return 0;
+}
+
+Changed to const int t[][3] in the signature, with the loop still c < 4:
+
+The compiler stops at the call table_total(t, 3) with an "incompatible pointer type" diagnostic. It is a warning on older gcc and an error on GCC 14 and later.
+If you force it to run, it prints 853 instead of 884. The function is reading across row boundaries in silence.
+
+M16.3: Four switches
+
+c
+#include <stdio.h>
+
+void print_bits(unsigned char b);
+
+int main(void)
+{
+    unsigned char b = 0x00;
+
+    printf("start "); print_bits(b); printf(" value %3d\n", b);
+    b = b | (1u << 1);  printf("set 1 ");    print_bits(b); printf(" value %3d\n", b);
+    b = b | (1u << 4);  printf("set 4 ");    print_bits(b); printf(" value %3d\n", b);
+    b = b ^ (1u << 1);  printf("toggle 1 "); print_bits(b); printf(" value %3d\n", b);
+    b = b & ~(1u << 4); printf("clear 4 ");  print_bits(b); printf(" value %3d\n", b);
+    return 0;
+}
+
+void print_bits(unsigned char b)
+{
+    int i;
+    for (i = 7; i >= 0; i--) {
+        printf("%d", (b >> i) & 1u);
+        if (i == 4) printf(" ");
+    }
+}
+
+Output:
+
+start 0000 0000 value   0
+set 1 0000 0010 value   2
+set 4 0001 0010 value  18
+toggle 1 0001 0000 value  16
+clear 4 0000 0000 value   0
+
+C16.1: The seating chart
+
+c
+#include <stdio.h>
+#define ROWS 4
+#define SEATS 6
+
+void init_chart(char chart[][SEATS], int rows);
+void show_chart(const char chart[][SEATS], int rows);
+int count_free(const char chart[][SEATS], int rows);
+
+int main(void)
+{
+    char chart[ROWS][SEATS];
+    int row, seat;
+
+    init_chart(chart, ROWS);
+    show_chart(chart, ROWS);
+
+    while (1) {                         /* rows and seats numbered from 1 */
+        printf("row (1-%d, negative to stop): ", ROWS);
+        scanf("%d", &row);
+        if (row < 0) break;
+        printf("seat (1-%d): ", SEATS);
+        scanf("%d", &seat);
+        if (row < 1 || row > ROWS || seat < 1 || seat > SEATS)
+            printf("row %d seat %d is out of range, not booked\n", row, seat);
+        else {
+            chart[row - 1][seat - 1] = 'X';
+            show_chart(chart, ROWS);
+        }
+    }
+    printf("free seats: %d\n", count_free(chart, ROWS));
+    return 0;
+}
+
+void init_chart(char chart[][SEATS], int rows)
+{
+    int r, s;
+    for (r = 0; r < rows; r++)
+        for (s = 0; s < SEATS; s++) chart[r][s] = '.';
+}
+
+void show_chart(const char chart[][SEATS], int rows)
+{
+    int r, s;
+    for (r = 0; r < rows; r++) {
+        printf("row %d ", r + 1);
+        for (s = 0; s < SEATS; s++) printf(" %c", chart[r][s]);
+        printf("\n");
+    }
+}
+
+int count_free(const char chart[][SEATS], int rows)
+{
+    int r, s, n = 0;
+    for (r = 0; r < rows; r++)
+        for (s = 0; s < SEATS; s++)
+            if (chart[r][s] == '.') n++;
+    return n;
+}
+
+C16.2: A byte of flags
+
+c
+#include <stdio.h>
+#define MACHINES 6
+
+void occupy(unsigned char *m, int id);
+void release(unsigned char *m, int id);
+int is_free(unsigned char m, int id);
+void show(unsigned char m);
+
+int main(void)
+{
+    unsigned char in_use = 0x00;
+    int choice, id;
+
+    while (1) {
+        printf("1 occupy  2 release  3 is free  0 quit: ");
+        scanf("%d", &choice);
+        if (choice == 0) break;
+        printf("machine (0-%d): ", MACHINES - 1);
+        scanf("%d", &id);
+        if (id < 0 || id >= MACHINES) {
+            printf("no machine %d\n", id);
+            continue;
+        }
+        if (choice == 1) occupy(&in_use, id);
+        else if (choice == 2) release(&in_use, id);
+        else if (choice == 3)
+            printf("machine %d is %s\n", id, is_free(in_use, id) ? "free" : "in use");
+        else {
+            printf("bad choice\n");
+            continue;
+        }
+        show(in_use);
+    }
+    return 0;
+}
+
+void occupy(unsigned char *m, int id)
+{
+    *m = *m | (1u << id);
+}
+
+void release(unsigned char *m, int id)
+{
+    *m = *m & ~(1u << id);
+}
+
+int is_free(unsigned char m, int id)
+{
+    return ((m >> id) & 1u) == 0;
+}
+
+void show(unsigned char m)
+{
+    int i;
+    printf("byte ");
+    for (i = 7; i >= 0; i--) {
+        printf("%d", (m >> i) & 1u);
+        if (i == 4) printf(" ");
+    }
+    printf(" value %3d\n", m);
+}
+
+Answer: all six in use is 0011 1111, which is 63. Machine n is bit n, so machines 0 to 5 need bits 0 to 5 set (1+2+4+8+16+32 = 63). The value 6 is 0000 0110, which only sets bits 1 and 2, meaning machines 1 and 2.
